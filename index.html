@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Estación de Bombeo + IA Agentica</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="main-container-industrial">
+        <header class="industrial-header">
+            <h1>ESTACIÓN DE BOMBEO CRUDO PESADO CP-01</h1>
+            <div class="header-metadata">
+                <span>Fluido: <strong>Crudo Pesado (&lt;30° API)</strong></span> | 
+                <span>Normativa: <strong>API RP 580 / ISA-101</strong></span>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="area-synoptic">
+                <h3>PANTALLA 1: SINÓPTICO DE PROCESO & P&ID DINÁMICO</h3>
+                <div class="simulation-area-advanced">
+                    <div class="pipe pipe-horizontal">
+                        <div id="oilFlow" class="oil-flow"></div>
+                    </div>
+                    
+                    <div id="pumpUnit" class="pump-unit-advanced">
+                        <div class="pump-title">VFD-BOMBA CENTRÍFUGA</div>
+                        <div class="pump-stats">
+                            <div>VFD: <span id="pumpRpmDisplay">0</span> RPM</div>
+                            <div>I: <span id="pumpAmpsDisplay">0.0</span> A</div>
+                            <div>T_Bearings: <span id="pumpTempDisplay">42.5</span> °C</div>
+                        </div>
+                    </div>
+
+                    <div class="isa-node node-suction" title="Transmisor de Presión de Succión">
+                        <span class="node-tag">PT-101</span>
+                        <span class="node-val" id="pressSuctionVal">25.0</span> PSI
+                    </div>
+                    
+                    <div class="isa-node node-discharge" title="Transmisor de Presión de Descarga">
+                        <span class="node-tag">PT-102</span>
+                        <span class="node-val" id="pressVal">0.0</span> PSI
+                    </div>
+
+                    <div class="isa-node node-temperature" title="Transmisor de Temperatura de Proceso">
+                        <span class="node-tag">TT-101</span>
+                        <span class="node-val" id="tempProcesoVal">45.0</span> °C
+                    </div>
+
+                    <div class="isa-node node-flow" title="Transmisor de Caudal de Transferencia">
+                        <span class="node-tag">FT-101</span>
+                        <span class="node-val" id="flowVal">0.0</span> bbl/h
+                    </div>
+
+                    <div class="label-text entrance">SUCCIÓN (POZO)</div>
+                    <div class="label-text exit">DESCARGA (OLEODUCTO)</div>
+                </div>
+
+                <div class="hardware-control-card">
+                    <div class="card-inline">
+                        <h3>Control Eléctrico Local</h3>
+                        <div class="status-wrapper">
+                            <span id="statusLight" class="status-indicator"></span>
+                            <span id="statusText">SISTEMA APAGADO</span>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-start" onclick="startPump()">ENCENDER</button>
+                            <button class="btn btn-stop" onclick="stopPump()">APAGAR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="area-analytics">
+                <h3>PANTALLA 2: TELEMETRÍA AVANZADA Y KPIs ENERGÉTICOS</h3>
+                
+                <div class="kpi-container">
+                    <div class="kpi-card">
+                        <span class="kpi-title">EFICIENCIA DE BOMBEO</span>
+                        <span class="kpi-value" id="kpiEficiencia">0%</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">COSTO ENERGÉTICO × BBL</span>
+                        <span class="kpi-value" id="kpiCostobbl">$0.00 / bbl</span>
+                    </div>
+                </div>
+
+                <div class="card advanced-control">
+                    <h3>Ajuste Dinámico de Velocidad (VFD)</h3>
+                    <div class="control-widget">
+                        <input type="range" id="speedRange" min="0" max="1800" value="0" step="10" oninput="updateSpeed(this.value)">
+                        <div class="value-display"><span id="speedVal">0</span> RPM</div>
+                    </div>
+                </div>
+
+                <!-- PANEL DE LA IA AGENTICA -->
+                <div id="ai-panel" class="ai-architecture-card">
+                    <div class="ai-header">
+                        <span class="ai-icon">🤖</span> 
+                        <strong>CORE AGÉNTICO — ARQUITECTURA DE INTELIGENCIA COLABORATIVA</strong>
+                    </div>
+                    
+                    <div class="ai-components-grid">
+                        <div class="component-box" id="comp-model">
+                            <h4>🧠 MODELO (LLM Local)</h4>
+                            <div class="component-status">Estado: <span id="modelStatus" class="status-idle">En espera</span></div>
+                            <p class="component-desc">Comprensión de intención y razonamiento lógico.</p>
+                        </div>
+
+                        <div class="component-box" id="comp-orchestrator">
+                            <h4>⚙️ ORQUESTADOR (n8n / RPi5)</h4>
+                            <div class="component-status">Estado: <span id="orchStatus" class="status-idle">Monitoreando</span></div>
+                            <p class="component-desc">Planificación de tareas, gestión de flujos y memoria.</p>
+                        </div>
+
+                        <div class="component-box" id="comp-motor">
+                            <h4>🔌 MOTOR IA & HERRAMIENTAS</h4>
+                            <div class="component-status">Activa: <span id="motorTool" class="status-idle">Ninguna</span></div>
+                            <p class="component-desc">API MQTT (ESP32), Intérprete de Código, RAG Manuales.</p>
+                        </div>
+                    </div>
+
+                    <div class="ai-reasoning-flow">
+                        <div class="flow-step-box">
+                            <strong>Bucle de Decisión Activo:</strong>
+                            <div id="aiReasoning" class="reasoning-text">Esperando activación del sistema...</div>
+                        </div>
+                        
+                        <div class="ai-output-actions">
+                            <div class="suggestion-box">
+                                <span>Sugerencia de SetPoint:</span>
+                                <strong id="aiSuggestedSpeed">--</strong> <span>RPM</span>
+                            </div>
+                            <button id="autoBtn" class="btn btn-ai" onclick="toggleAutoPilot()">MODO AUTÓNOMO: OFF</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="log" class="log">
+                    [SISTEMA] Iniciando terminal de monitoreo...<br>
+                    [IA] Agente de optimización cargado y en espera...<br>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
