@@ -8,7 +8,7 @@
     --highlight-yellow: #f1c40f;
     --ai-cyan: #00d4ff;
     --ai-bg: #0a1a2a;
-    
+
     /* Paleta de Colores Modificada bajo Norma ISA-101 */
     --industrial-dark-bg: #151515;
     --panel-gray: #222222;
@@ -89,12 +89,12 @@ header {
 .pump-unit {
     position: absolute;
     left: 45%;
-    top: 50px;
-    width: 220px;
-    height: 140px;
-    background-image: url('Apariencia.png');
+    top: 30px;
+    width: 110px;
+    height: 90px;
+    background-image: url('bomba.png');
     background-position: right center;
-    background-size: 250% auto;
+    background-size: 80% auto;
     background-repeat: no-repeat;
     z-index: 3;
     color: transparent;
@@ -103,7 +103,7 @@ header {
 }
 
 .pump-active {
-    animation: vibrate 0.1s infinite;
+    animation: vibrate 0.2s infinite;
 }
 
 @keyframes vibrate {
@@ -115,11 +115,11 @@ header {
 .label-text {
     position: absolute;
     font-size: 12px;
-    top: 100px;
+    top: 50px;
     color: #aaa;
 }
-.entrance { left: 10px; }
-.exit { right: 10px; }
+.entrance { left: 70px; }
+.exit { right: 60px; }
 
 .control-panel {
     display: grid;
@@ -508,10 +508,10 @@ header {
 }
 
 /* Posicionamiento de Instrumentos en el P&ID */
-.node-suction { top: 20%; left: 15%; }
-.node-discharge { top: 20%; left: 70%; }
-.node-temperature { top: 70%; left: 25%; }
-.node-flow { top: 70%; left: 75%; }
+.node-suction { top: 20%; left: 10%; }
+.node-discharge { top: 20%; left: 85%; }
+.node-temperature { top: 50%; left: 25%; }
+.node-flow { top: 50%; left: 75%; }
 
 /* KPIs Estructura */
 .kpi-container {
